@@ -75,7 +75,21 @@ async function addParty(params) {
   }
 }
 
-
+/**
+ * DELETE a party with given id
+ * @param {*} id 
+ */
+async function deleteParty(id) {
+  try {
+    await fetch(API + '/events/' + id, {
+      method: 'DELETE',
+    })
+    //DELETE is mutation, so run getParties() to update the UI with changes
+    getParties()
+  } catch (e) {
+    console.error(e);
+  }
+}
 
 
 // === Components ===
@@ -125,8 +139,10 @@ function SelectedParty() {
     <address>${selectedParty.location}</address>
     <p>${selectedParty.description}</p>
     <GuestList></GuestList>
+    <button>Delete Party</button>
   `;
   $party.querySelector("GuestList").replaceWith(GuestList());
+  $party.addEventListener('click', () => deleteParty(selectedParty.id))
 
   return $party;
 }
@@ -151,9 +167,10 @@ function GuestList() {
   return $ul;
 }
 
-//TODO : NewPartyForm, DONE
-//TODO: API update for adding an event DONE
-//TODO: API update for deleting an event IN PROGRESS
+/**
+ * Add a form to allow New Party creation 
+ * @returns {$form}
+ */
 function NewPartyForm() {
   const $form = document.createElement('form')
   $form.innerHTML = `
