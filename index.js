@@ -1,6 +1,6 @@
 // === Constants ===
 const BASE = "https://fsa-crud-2aa9294fe819.herokuapp.com/api";
-const COHORT = ""; // Make sure to change this!
+const COHORT = "/2507-Batuhan"; // Make sure to change this!
 const API = BASE + COHORT;
 
 // === State ===
@@ -57,9 +57,31 @@ async function getGuests() {
   }
 }
 
+/**
+ * POST to add a party with the binary from input fields.
+ * @param {*} params 
+ */
+async function addParty(params) {
+  try {
+    await fetch(API + '/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params)
+    })
+    //POST is mutation, so run getParties() to update the UI with changes
+    getParties()
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+
+
+
 // === Components ===
 
 /** Party name that shows more details about the party when clicked */
+/** Creates <li> here, but but appends on PartyList()*/
 function PartyListItem(party) {
   const $li = document.createElement("li");
 
@@ -75,6 +97,7 @@ function PartyListItem(party) {
 }
 
 /** A list of names of all parties */
+/** <ul> depending on parties.length, <ul> gets <li>s from and it appends/replaceChildren */
 function PartyList() {
   const $ul = document.createElement("ul");
   $ul.classList.add("parties");
@@ -128,11 +151,51 @@ function GuestList() {
   return $ul;
 }
 
+//TODO : NewPartyForm, DONE
+//TODO: API update for adding an event DONE
+//TODO: API update for deleting an event IN PROGRESS
+function NewPartyForm() {
+  const $form = document.createElement('form')
+  $form.innerHTML = `
+    <label>
+      Name
+      <input name="name" required value='Batu's Home Party'/>
+    </label>
+    <label>
+      Description
+      <input name="description" required value='Party Description Field'/>
+    </label>
+    <label>
+      Date
+      <input type='date' name="date" value='2025-08-08' required/>
+    </label>
+    <label>
+      Location
+      <input name="location" required value='Detroit, MI'/>
+    </label>
+    <button>Add Party</button>
+  `
+  $form.addEventListener('submit', (e) => {
+    e.preventDefault()
+
+    const data = new FormData($form)
+    const binary = {
+      name: data.get('name'),
+      description: data.get('description'),
+      date: new Date(data.get('date')).toISOString(), //change format to ISO
+      location: data.get('location')
+    }
+    addParty(binary)
+  })
+
+  return $form
+}
+
 // === Render ===
 function render() {
   const $app = document.querySelector("#app");
   $app.innerHTML = `
-    <h1>Party Planner</h1>
+    <h1>Party Planner Admin</h1>
     <main>
       <section>
         <h2>Upcoming Parties</h2>
@@ -142,11 +205,17 @@ function render() {
         <h2>Party Details</h2>
         <SelectedParty></SelectedParty>
       </section>
+      <section>
+        <h2>Add a New Party</h2>
+        <NewPartyForm></NewPartyForm>
+      </section>
     </main>
   `;
 
   $app.querySelector("PartyList").replaceWith(PartyList());
   $app.querySelector("SelectedParty").replaceWith(SelectedParty());
+  $app.querySelector("NewPartyForm").replaceWith(NewPartyForm());
+
 }
 
 async function init() {
